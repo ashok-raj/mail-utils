@@ -1,0 +1,76 @@
+#!/bin/bash
+
+# Mutt Gmail Configuration Tool
+# Usage: ./mutt-gmail-setup "Account Name" "email_id" "passphrase"
+
+if [ $# -ne 3 ]; then
+    echo "Usage: $0 \"Account Name\" \"email_id\" \"passphrase\""
+    echo "Example: $0 \"John Doe\" \"john.doe\" \"mypassword\""
+    exit 1
+fi
+
+ACCOUNT_NAME="$1"
+EMAIL_ID="$2"
+PASSPHRASE="$3"
+FULL_EMAIL="${EMAIL_ID}@gmail.com"
+
+SAMPLE_FILE="gmail.mutt.sample"
+OUTPUT_FILE="${EMAIL_ID}.mutt"
+SETUP_SCRIPT="${EMAIL_ID}-setup.sh"
+
+# Check if sample file exists
+if [ ! -f "$SAMPLE_FILE" ]; then
+    echo "Error: Sample file '$SAMPLE_FILE' not found"
+    exit 1
+fi
+
+echo "Creating mutt configuration for $ACCOUNT_NAME ($FULL_EMAIL)..."
+
+# Read sample file and perform replacements
+sed -e "s/sample@gmail.com/$FULL_EMAIL/g" \
+    -e "s/set realname = \"Name\"/set realname = \"$ACCOUNT_NAME\"/" \
+    -e "s/set imap_pass = \"[^\"]*\"/set imap_pass = \"$PASSPHRASE\"/" \
+    -e "s/set smtp_pass = \"[^\"]*\"/set smtp_pass = \"$PASSPHRASE\"/" \
+    -e "s/sample/$EMAIL_ID/g" \
+    "$SAMPLE_FILE" > "$OUTPUT_FILE"
+
+# Create setup script that will create directories and move config
+cat > "$SETUP_SCRIPT" << EOF
+#!/bin/bash
+# Setup script for $EMAIL_ID mutt configuration
+
+echo "Setting up mutt configuration for $ACCOUNT_NAME..."
+
+# Create cache directories
+CACHE_BASE="\$HOME/.mutt/$EMAIL_ID"
+mkdir -p "\$CACHE_BASE/cache/headers"
+mkdir -p "\$CACHE_BASE/cache/bodies"
+mkdir -p "\$CACHE_BASE"
+
+# Create empty certificate file
+touch "\$CACHE_BASE/certificates"
+
+echo "Created directories and files:"
+echo "  \$CACHE_BASE/cache/headers (for header cache)"
+echo "  \$CACHE_BASE/cache/bodies (for message cache)"
+echo "  \$CACHE_BASE (for certificates directory)"
+echo "  \$CACHE_BASE/certificates (empty certificate file)"
+
+# Move config file to proper location
+cp "$OUTPUT_FILE" "\$HOME/.mutt/$EMAIL_ID.mutt"
+echo "Moved configuration file to: \$HOME/.mutt/$EMAIL_ID.mutt"
+
+echo "Setup complete!"
+echo ""
+echo "To use this configuration with mutt:"
+echo "  mutt -F \$HOME/.mutt/$EMAIL_ID.mutt"
+EOF
+
+chmod +x "$SETUP_SCRIPT"
+
+echo "Generated configuration file: $OUTPUT_FILE"
+echo "Generated setup script: $SETUP_SCRIPT"
+echo ""
+echo "Next steps:"
+echo "1. Review the configuration file: $OUTPUT_FILE"
+echo "2. Run the setup script: ./$SETUP_SCRIPT"

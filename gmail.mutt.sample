@@ -1,0 +1,54 @@
+# -------------------------------
+# Mutt config - ChennaiMasala Payroll
+# -------------------------------
+
+set from = "sample@gmail.com"
+set realname = "Name"
+
+# IMAP
+set imap_user = "sample@gmail.com"
+set imap_pass = "vdqjusyvgdlevgtc"
+set folder    = "imaps://imap.gmail.com:993"
+set spoolfile = "+INBOX"
+
+# Special folders
+set record    = "+[Gmail]/Sent Mail"
+set postponed = "+[Gmail]/Drafts"
+set trash     = "+[Gmail]/Trash"
+
+# SMTP
+set smtp_url  = "smtps://sample@gmail.com@smtp.gmail.com:465/"
+set smtp_pass = "vdqjusyvgdlevgtc"
+
+# General settings
+set ssl_force_tls = yes
+set ssl_starttls  = yes
+set editor = "vim"
+
+# Cache (unique per account so they don't clash)
+set header_cache    = ~/.mutt/sample/cache/headers
+set message_cachedir = ~/.mutt/sample/cache/bodies
+set certificate_file = ~/.mutt/sample/certificates
+
+# Index format
+set index_format="%4C %Z %{%b %d} %-15.15F (%4c) %s"
+
+#list newer emails first
+set sort = reverse-date
+
+#check every 60 seconds
+set mail_check = 60
+
+#Prefer plain text if possible
+auto_view text/html
+
+#use w3m to render HTML to text
+alternative_order text/plain text/html
+
+#Define Handler
+# w3m:
+macro pager \ch "<pipe-message> w3m -T text/html<return>" "View HTML mail in w3m"
+# lynx:
+#macro pager \cl "<pipe-message> lynx -stdin -dump -force-html<return>" "View HTML mail in lynx"
+# elinks:
+#macro pager \ce "<pipe-message> elinks -dump<return>" "View HTML mail in elinks"
